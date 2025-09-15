@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nkomazi Digital — Websites & Apps</title>
+  <meta name="description" content="Affordable websites & mobile apps for small and big businesses. Nkomazi Digital builds clean, fast sites that help you grow." />
+  <meta name="theme-color" content="#0a0f1c" />
+  <meta property="og:title" content="Nkomazi Digital — Websites & Apps" />
+  <meta property="og:description" content="Clean, fast websites & Android apps. Fair pricing, quick delivery, local support." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/brand.png" />
+
+  <style>
+    /* --------------------------------------------------
+       THEME TOKENS (Dark Blue)
+    -------------------------------------------------- */
+    :root{
+      /* Core palette */
+      --bg:#0a0f1c;
+      --bg-2:#0f1630;
+      --card:rgba(15,25,55,.72);
+      --stroke:rgba(180,205,255,.12);
+
+      /* Typography */
+      --text:#e9f0ff;
+      --muted:#aab8d9;
+
+      /* Brand blues */
+      --brand:#3aa0ff;
+      --brand-2:#2dd4ff;
+      --glow:rgba(61,156,255,.45);
+
+      /* Utility */
+      --radius:18px;
+      --shadow:0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+
+    /* --------------------------------------------------
+       BASE / RESET
+    -------------------------------------------------- */
+    *{ box-sizing:border-box; }
+    html, body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font:16px/1.6 system-ui,-apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial;
+      overflow-x:hidden;
+      scroll-behavior:smooth;
+    }
+    img{ max-width:100%; display:block; }
+    a{ color:inherit; text-decoration:none; }
+    .wrap{ max-width:1100px; margin:0 auto; padding:0 18px; }
+
+    /* Subtle animated radial background gradient */
+    body::before{
+      content:"";
+      position:fixed; inset:-20% -20% auto -20%;
+      height:80vh; z-index:-1; filter:blur(.2px);
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(42,124,255,.18), transparent 60%),
+        radial-gradient(1000px 500px at 80% -20%, rgba(45,212,255,.14), transparent 65%),
+        radial-gradient(800px 500px at 50% 110%, rgba(42,124,255,.10), transparent 60%);
+      animation:bgFloat 14s ease-in-out infinite alternate;
+    }
+    @keyframes bgFloat{
+      0%{ transform:translateY(0); opacity:.9; }
+      100%{ transform:translateY(18px); opacity:1; }
+    }
+
+    /* --------------------------------------------------
+       REUSABLES
+    -------------------------------------------------- */
+    .glass{
+      background:var(--card);
+      border:1px solid var(--stroke);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      backdrop-filter:saturate(160%) blur(10px);
+    }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      gap:10px; padding:11px 16px; border-radius:12px;
+      border:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      color:var(--text);
+      transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, opacity .18s;
+      cursor:pointer;
+    }
+    .btn:hover{
+      transform:translateY(-1px);
+      box-shadow:0 10px 26px rgba(0,0,0,.35), 0 0 0 4px rgba(80,140,255,.08);
+      border-color:rgba(155,190,255,.28);
+    }
+    .btn.primary{
+      background:linear-gradient(180deg, var(--brand), var(--brand-2));
+      color:#06111a; border:none; box-shadow:0 10px 30px var(--glow);
+    }
+    .btn.ghost{
+      background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      opacity:.95;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px; border-radius:999px;
+      background:rgba(80,140,255,.10);
+      border:1px solid rgba(120,170,255,.20);
+      color:#cfe1ff; font-size:.92rem;
+    }
+    .divider{
+      height:1px; width:100%;
+      background:linear-gradient(90deg, transparent, rgba(180,205,255,.18), transparent);
+      margin:14px 0;
+    }
+    .muted{ color:var(--muted); }
+
+    /* --------------------------------------------------
+       NAVIGATION
+    -------------------------------------------------- */
+    .nav{
+      position:sticky; top:0; z-index:60;
+      background:linear-gradient(180deg, rgba(10,15,30,.85), rgba(10,15,30,.60));
+      border-bottom:1px solid var(--stroke);
+      backdrop-filter:blur(8px) saturate(150%);
+    }
+    .nav-inner{
+      max-width:1100px; margin:auto;
+      display:flex; align-items:center; gap:14px;
+      padding:10px 18px;
+      position:relative;
+    }
+    .logo{ display:flex; align-items:center; gap:10px; min-width:0; }
+    .logo img{ width:44px; height:44px; border-radius:12px; object-fit:cover; }
+    .logo b{ letter-spacing:.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .spacer{ flex:1; }
+    .menu{ display:flex; gap:12px; align-items:center; }
+    .hamburger{ display:none; }
+    .active-link{ box-shadow:0 0 0 2px rgba(58,160,255,.24) inset; border-radius:12px; }
+
+    /* Mobile drawer + overlay */
+    .overlay{
+      position:fixed; inset:0; background:rgba(0,0,0,.45);
+      opacity:0; pointer-events:none; transition:opacity .18s;
+      z-index:58;
+    }
+    .overlay.show{ opacity:1; pointer-events:auto; }
+    .drawer{
+      position:fixed; right:12px; left:12px; top:calc(56px + 8px);
+      display:none; flex-direction:column; gap:10px; padding:12px;
+      max-height:calc(100dvh - 80px); overflow-y:auto; z-index:59;
+      background:var(--card); border:1px solid var(--stroke);
+      border-radius:var(--radius); box-shadow:var(--shadow);
+      backdrop-filter:saturate(160%) blur(10px);
+      animation:menuIn .18s ease-out;
+    }
+    .drawer.show{ display:flex; }
+    @keyframes menuIn{ from{opacity:.0; transform:translateY(-6px)} to{opacity:1; transform:translateY(0)} }
+
+    /* --------------------------------------------------
+       HERO
+    -------------------------------------------------- */
+    .hero{ padding:72px 18px 46px; }
+    .hero-grid{
+      display:grid; grid-template-columns: 1.15fr .85fr;
+      gap:36px; align-items:center;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(58,160,255,.16);
+      border:1px solid rgba(58,160,255,.35);
+      color:#cfe1ff; padding:6px 10px; border-radius:999px; font-size:.9rem;
+      box-shadow: inset 0 0 24px rgba(58,160,255,.12);
+    }
+    h1{
+      font-size:clamp(28px, 4.6vw, 52px);
+      line-height:1.12; margin:14px 0;
+    }
+    .sub{ color:var(--muted); max-width:60ch; }
+    .cta{ display:flex; gap:12px; margin-top:22px; flex-wrap:wrap; }
+    .badges{ margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; }
+
+    .mock{ padding:18px; position:relative; overflow:hidden; }
+    .mock::after{
+      content:""; position:absolute; inset:-1px; pointer-events:none;
+      background:
+        radial-gradient(800px 280px at 10% -10%, rgba(58,160,255,.18), transparent 60%),
+        radial-gradient(700px 260px at 95% -20%, rgba(45,212,255,.14), transparent 65%);
+      animation:sheen 12s ease-in-out infinite alternate;
+    }
+    @keyframes sheen{
+      0%{ opacity:.85; transform:translateY(0) }
+      100%{ opacity:1; transform:translateY(10px) }
+    }
+    .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      border:1px solid var(--stroke);
+      border-radius:14px; padding:14px; box-shadow:var(--shadow);
+    }
+
+    /* --------------------------------------------------
+       TRUST STRIP
+    -------------------------------------------------- */
+    .trust{ padding:0 18px 34px; }
+    .trust-inner{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .trust .item{
+      text-align:center; color:var(--muted); padding:14px; border-radius:14px;
+      border:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+    }
+
+    /* --------------------------------------------------
+       SERVICES
+    -------------------------------------------------- */
+    section{ scroll-margin-top:80px; }
+    .section-title{ font-size:28px; font-weight:800; margin:0 0 8px; }
+    .section-sub{ color:var(--muted); margin:0 0 18px; }
+    .services{ padding:26px 0 8px; }
+    .service-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .service-card{ padding:16px; border-radius:14px; border:1px solid var(--stroke); background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02)); }
+    .service-card h3{ margin:0 0 6px; }
+    .service-card p{ margin:0; color:var(--muted); }
+
+    /* --------------------------------------------------
+       PORTFOLIO
+    -------------------------------------------------- */
+    .apps{ padding:8px 0 24px; }
+    .app{
+      display:grid; gap:18px;
+      grid-template-columns:1.1fr .9fr;
+      align-items:center;
+      margin:18px 0 22px;
+    }
+    .app .left{ display:grid; gap:12px; }
+    .app .header-row{ display:flex; align-items:center; gap:12px; }
+    .app .logo{
+      width:56px; height:56px; border-radius:14px; overflow:hidden;
+      border:1px solid var(--stroke); object-fit:cover; background:#0d1428;
+    }
+    .app h3{ margin:0; font-size:clamp(20px, 3.4vw, 26px); }
+    .tags{ display:flex; gap:8px; flex-wrap:wrap; }
+
+    .shots{
+      display:grid; gap:10px;
+      grid-template-columns:repeat(3, 1fr);
+    }
+    .shots img{
+      width:100%; height:240px;
+      object-fit:cover; border-radius:14px;
+      border:1px solid var(--stroke);
+      transition:transform .18s ease, box-shadow .18s ease;
+      background:#0d1428;
+    }
+    .shots img:hover{
+      transform:translateY(-2px);
+      box-shadow:0 14px 30px rgba(0,0,0,.35);
+    }
+    .cta-row{ display:flex; gap:10px; flex-wrap:wrap; }
+
+    .lightbox{
+      position:fixed; inset:0; display:none;
+      background:rgba(0,0,0,.85);
+      align-items:center; justify-content:center;
+      z-index:999; padding:16px;
+    }
+    .lightbox img{
+      max-width:95%; max-height:95%;
+      border-radius:14px; box-shadow:0 0 30px rgba(0,0,0,.8);
+      background:#000;
+    }
+
+    /* --------------------------------------------------
+       ABOUT
+    -------------------------------------------------- */
+    .about{ padding:10px 0 6px; }
+    .about-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:18px; align-items:start; }
+    ul.values{ margin:0; padding-left:18px; }
+    ul.values li{ margin:8px 0; color:var(--muted); }
+    blockquote{
+      margin:0; border-left:3px solid rgba(58,160,255,.45);
+      padding-left:12px; color:#d8e6ff; font-size:1.02rem;
+    }
+    .ceo{ display:grid; grid-template-columns:72px 1fr; gap:14px; align-items:center; }
+    .avatar{
+      width:72px; height:72px; border-radius:16px; border:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      display:grid; place-items:center; font-weight:800; letter-spacing:.5px;
+    }
+
+    /* --------------------------------------------------
+       PRICING
+    -------------------------------------------------- */
+    .pricing{ padding:10px 0 24px; }
+    .price-grid{ display:grid; gap:16px; grid-template-columns:repeat(3, 1fr); }
+    .plan{ position:relative; padding:22px; }
+    .plan h4{ margin:0 0 6px; font-size:1.15rem; }
+    .desc{ color:var(--muted); margin:0 0 12px; }
+    .price{ font-size:34px; font-weight:800; margin:6px 0 2px; }
+    .was{
+      color:#c3ccee; text-decoration:line-through; text-decoration-thickness:2px;
+      text-decoration-color:#ff4d4f; opacity:.9;
+    }
+    .off{
+      display:inline-block; margin-left:8px; color:#ffd1d1;
+      background:rgba(255,77,79,.14); border:1px dashed rgba(255,77,79,.4);
+      padding:2px 8px; border-radius:999px; font-weight:700; font-size:.86rem;
+    }
+    ul.features{ list-style:none; padding:0; margin:14px 0 16px; color:var(--muted); }
+    ul.features li{ margin:7px 0; }
+    .highlight{ border-color:rgba(58,160,255,.35); box-shadow:0 14px 44px rgba(58,160,255,.18); }
+
+    /* --------------------------------------------------
+       CONTACT
+    -------------------------------------------------- */
+    .contact{ padding:8px 0 34px; }
+    .contact-grid{ display:grid; gap:16px; grid-template-columns:.95fr 1.05fr; align-items:start; }
+    .ico{
+      width:36px; height:36px; display:grid; place-items:center;
+      border-radius:10px; border:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+    }
+    form{ display:grid; gap:12px; }
+    label{ font-weight:600; font-size:.95rem; }
+    input, select, textarea{
+      width:100%; padding:12px 12px;
+      border-radius:12px; border:1px solid rgba(180,205,255,.18);
+      background:rgba(255,255,255,.02); color:var(--text); outline:none;
+    }
+    textarea{ min-height:120px; resize:vertical; }
+    input:focus, select:focus, textarea:focus{
+      border-color:rgba(155,190,255,.38);
+      box-shadow:0 0 0 4px rgba(80,140,255,.12);
+    }
+    .actions{ display:flex; gap:10px; flex-wrap:wrap; }
+
+    /* --------------------------------------------------
+       FOOTER
+    -------------------------------------------------- */
+    footer{
+      border-top:1px solid var(--stroke);
+      padding:22px 18px; color:var(--muted); text-align:center;
+    }
+
+    /* --------------------------------------------------
+       BUTTON ANIMATIONS (WhatsApp pump)
+    -------------------------------------------------- */
+    @keyframes pump { 0%{transform:scale(1)} 50%{transform:scale(1.08)} 100%{transform:scale(1)} }
+    .btn.whatsapp{
+      border:none;
+      background:linear-gradient(180deg, #22e26c, #13c05b);
+      color:#04150b;
+      box-shadow:0 10px 30px rgba(19,192,91,.45), 0 0 0 0 rgba(19,192,91,.25);
+      animation:pump 1.9s ease-in-out infinite;
+    }
+    .btn.whatsapp:hover{
+      box-shadow:0 14px 40px rgba(19,192,91,.55), 0 0 0 6px rgba(19,192,91,.12);
+      animation-duration:1.6s;
+    }
+
+    /* --------------------------------------------------
+       RESPONSIVE
+    -------------------------------------------------- */
+    @media (max-width:1020px){
+      .hero-grid{ grid-template-columns:1fr; }
+      .about-grid{ grid-template-columns:1fr; }
+      .app{ grid-template-columns:1fr; }
+      .shots{ grid-template-columns:repeat(3,1fr); }
+      .price-grid{ grid-template-columns:1fr; }
+      .contact-grid{ grid-template-columns:1fr; }
+    }
+    @media (max-width:900px){
+      .logo img{ width:36px; height:36px; }
+      .hamburger{ display:inline-flex; margin-left:auto; }
+      .menu{ display:none; }
+    }
+    @media (max-width:600px){
+      .shots{ grid-template-columns:repeat(2,1fr); }
+    }
+    @media (max-width:420px){
+      .shots{ grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================= NAV ========================= -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <!-- NOTE: using images/brand.png for YOUR site logo to avoid clashing with Manando's images/logo.png -->
+      <a href="#home" class="logo">
+        <img src="images/brand.png" alt="Nkomazi Digital logo" />
+        <b>Nkomazi Digital</b>
+      </a>
+
+      <div class="spacer"></div>
+
+      <div class="menu" id="menuDesktop">
+        <a href="#services" class="btn">Services</a>
+        <a href="#portfolio" class="btn">Portfolio</a>
+        <a href="#about" class="btn">About</a>
+        <a href="#pricing" class="btn">Pricing</a>
+        <a href="#contact" class="btn primary">Contact</a>
+      </div>
+
+      <button id="hamburger" class="hamburger btn" aria-label="Open menu" aria-expanded="false">☰</button>
+    </div>
+  </nav>
+  <div class="overlay" id="overlay"></div>
+  <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Mobile menu">
+    <a href="#services" class="btn mlink">Services</a>
+    <a href="#portfolio" class="btn mlink">Portfolio</a>
+    <a href="#about" class="btn mlink">About</a>
+    <a href="#pricing" class="btn mlink">Pricing</a>
+    <a href="#contact" class="btn primary mlink">Contact</a>
+    <button id="closeDrawer" class="btn" style="margin-top:6px">✕ Close</button>
+  </div>
+
+  <!-- ========================= HERO ========================= -->
+  <header class="hero" id="home">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="badge">🚀 Affordable websites & apps • Fast turnaround</span>
+        <h1>Clean, fast <span style="color:var(--brand)">websites</span> & <span style="color:var(--brand-2)">mobile apps</span> that grow your business</h1>
+        <p class="sub">From one-page sites to online stores and Android apps. Local support, transparent pricing, and launch-ready in days — not months.</p>
+
+        <div class="cta">
+          <a
+            href="https://wa.me/27823695623?text=Hi%20Nkomazi%20Digital!%20I%20want%20a%20website/app."
+            class="btn whatsapp"
+            target="_blank" rel="noopener">💬 WhatsApp Us</a>
+          <a href="#pricing" class="btn">See Pricing</a>
+          <a href="#portfolio" class="btn ghost">See Our Work</a>
+        </div>
+
+        <div class="badges">
+          <span class="pill">✅ Mobile-friendly</span>
+          <span class="pill">✅ SEO basics</span>
+          <span class="pill">✅ Free launch help</span>
+        </div>
+      </div>
+
+      <div class="glass mock">
+        <img src="images/brand.png" alt="Nkomazi Digital" style="width:160px;opacity:.95;margin-bottom:12px" />
+        <div class="divider"></div>
+        <div class="grid-2" style="margin-top:10px">
+          <div class="card">
+            <b>Websites</b>
+            <div class="muted" style="font-size:.95rem">1–5 pages, WhatsApp button, contact form</div>
+          </div>
+          <div class="card">
+            <b>Mobile Apps</b>
+            <div class="muted" style="font-size:.95rem">Android apps, Firebase, notifications</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================= TRUST ========================= -->
+  <section class="wrap trust">
+    <div class="trust-inner">
+      <div class="glass item">⚡ Fast turnaround</div>
+      <div class="glass item">💬 Friendly local support</div>
+      <div class="glass item">🛡️ Transparent pricing</div>
+    </div>
+  </section>
+
+  <!-- ========================= SERVICES ========================= -->
+  <section id="services" class="wrap services">
+    <h2 class="section-title">Services</h2>
+    <p class="section-sub">Websites, mobile apps, hosting, SEO and more.</p>
+
+    <div class="service-grid">
+      <div class="service-card">
+        <h3>One-Page Websites</h3>
+        <p>Beautiful single page with sections. WhatsApp CTA, contact details, basic SEO.</p>
+      </div>
+      <div class="service-card">
+        <h3>Business Websites</h3>
+        <p>4–8 pages (Home, Services, About, Contact). Custom layout, contact form, launch support.</p>
+      </div>
+      <div class="service-card">
+        <h3>Android Apps</h3>
+        <p>Flutter + Firebase (auth, data, notifications). Play Store guidance and support.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= PORTFOLIO ========================= -->
+  <section id="portfolio" class="wrap apps">
+    <h2 class="section-title">Portfolio</h2>
+    <p class="section-sub">A few things we’ve shipped recently.</p>
+
+    <!-- Project: Manando Carpentry (client site) -->
+    <article class="glass app">
+      <div class="left">
+        <div class="header-row">
+          <!-- You said the Manando logo is images/logo.png -->
+          <img class="logo" src="images/logo.png" alt="Manando Carpentry logo" />
+          <div>
+            <h3>Manando Carpentry</h3>
+            <div class="muted">Carpentry • Website</div>
+          </div>
+        </div>
+
+        <p class="muted">
+          A clean, mobile-friendly business website showcasing custom furniture, built-ins, kitchens and repairs — with a WhatsApp CTA for fast bookings.
+        </p>
+
+        <div class="tags">
+          <span class="pill">Business Website</span>
+          <span class="pill">Mobile-friendly</span>
+          <span class="pill">WhatsApp CTA</span>
+        </div>
+
+        <div class="cta-row">
+          <a class="btn primary" href="https://manandocarpentry.online" target="_blank" rel="noopener">Visit site</a>
+        </div>
+      </div>
+
+      <div class="shots">
+        <!-- Place any screenshots you have for Manando here -->
+        <img src="images/manando-1.jpg" alt="Manando Carpentry screenshot 1" loading="lazy" onclick="openLightbox(this.src)" />
+        <img src="images/manando-2.jpg" alt="Manando Carpentry screenshot 2" loading="lazy" onclick="openLightbox(this.src)" />
+        <img src="images/manando-3.jpg" alt="Manando Carpentry screenshot 3" loading="lazy" onclick="openLightbox(this.src)" />
+      </div>
+    </article>
+
+    <div class="divider"></div>
+
+    <!-- Project: Mathematics Learning App -->
+    <article class="glass app">
+      <div class="left">
+        <div class="header-row">
+          <img class="logo" src="images/app_logo.png" alt="Mathematics App logo" />
+          <div>
+            <h3>Mathematics Learning App</h3>
+            <div class="muted">Education • Android</div>
+          </div>
+        </div>
+
+        <p class="muted">
+          A focused study companion for Grade 10–12 learners in South Africa, with clear notes and past exam papers for confident revision.
+        </p>
+
+        <div class="tags">
+          <span class="pill">Notes & Past Papers</span>
+          <span class="pill">Grade 10–12</span>
+          <span class="pill">Clean UI</span>
+        </div>
+
+        <div class="cta-row">
+          <a class="btn" href="https://wa.me/27823695623?text=Hi%20Nkomazi%20Digital!%20Tell%20me%20more%20about%20the%20Mathematics%20App." target="_blank" rel="noopener">Ask about this app</a>
+        </div>
+      </div>
+
+      <div class="shots">
+        <img src="images/matric1.png" alt="Mathematics App screenshot 1" loading="lazy" onclick="openLightbox(this.src)" />
+        <img src="images/matric2.png" alt="Mathematics App screenshot 2" loading="lazy" onclick="openLightbox(this.src)" />
+        <img src="images/matric3.png" alt="Mathematics App screenshot 3" loading="lazy" onclick="openLightbox(this.src)" />
+      </div>
+    </article>
+
+    <div class="divider"></div>
+
+    <!-- Project: Creator Social App -->
+    <article class="glass app">
+      <div class="left">
+        <div class="header-row">
+          <img class="logo" src="images/avatar.png" alt="Creator Social App logo" />
+          <div>
+            <h3>Creator Social App</h3>
+            <div class="muted">Social • Android</div>
+          </div>
+        </div>
+
+        <p class="muted">
+          A social platform that rewards creativity: creator earnings, real-time chat, live streaming, job posts, and push notifications.
+        </p>
+
+        <div class="tags">
+          <span class="pill">Creator earnings</span>
+          <span class="pill">Real-time chat</span>
+          <span class="pill">Live streaming</span>
+          <span class="pill">Job posting</span>
+          <span class="pill">Notifications</span>
+        </div>
+
+        <div class="cta-row">
+          <a class="btn" href="https://wa.me/27823695623?text=Hi%20Nkomazi%20Digital!%20Tell%20me%20more%20about%20the%20Creator%20Social%20App." target="_blank" rel="noopener">Ask about this app</a>
+        </div>
+      </div>
+
+      <div class="shots">
+        <img src="images/work1.png" alt="Creator Social App screenshot 1" loading="lazy" onclick="openLightbox(this.src)" />
+        <img src="images/work2.png" alt="Creator Social App screenshot 2" loading="lazy" onclick="openLightbox(this.src)" />
+        <img src="images/work3.png" alt="Creator Social App screenshot 3" loading="lazy" onclick="openLightbox(this.src)" />
+        <img src="images/work4.png" alt="Creator Social App screenshot 4" loading="lazy" onclick="openLightbox(this.src)" />
+        <img src="images/work5.png" alt="Creator Social App screenshot 5" loading="lazy" onclick="openLightbox(this.src)" />
+        <img src="images/work6.png" alt="Creator Social App screenshot 6" loading="lazy" onclick="openLightbox(this.src)" />
+      </div>
+    </article>
+  </section>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="this.style.display='none'">
+    <img id="lightbox-img" src="" alt="Preview" />
+  </div>
+
+  <!-- ========================= ABOUT ========================= -->
+  <section id="about" class="wrap about">
+    <h2 class="section-title">About Nkomazi Digital</h2>
+    <p class="section-sub">Founded in <b>2025</b>, we design and build websites and software that help businesses in Nkomazi (and beyond) grow with technology.</p>
+
+    <div class="about-grid">
+      <div class="glass" style="padding:18px">
+        <div class="pill">🎯 Our Story</div>
+        <div class="divider"></div>
+        <p class="muted">
+          Nkomazi Digital was born from a simple belief: <b>every local business deserves world-class technology</b>.
+          We partner with entrepreneurs to turn ideas into fast, reliable products—delivered with clarity, care, and honest pricing.
+        </p>
+
+        <div class="divider"></div>
+        <div class="pill">🧭 Our Philosophy</div>
+        <div class="divider"></div>
+        <ul class="values">
+          <li><b>People first:</b> Technology should feel simple, helpful, and human.</li>
+          <li><b>Start small, ship fast:</b> Launch quickly, learn, then improve.</li>
+          <li><b>Craft & clarity:</b> Clean design, readable code, honest communication.</li>
+          <li><b>Access for all:</b> Fair prices so small businesses can compete and win.</li>
+          <li><b>Community impact:</b> Build tools that create jobs and spark entrepreneurship.</li>
+        </ul>
+      </div>
+
+      <div class="glass" style="padding:18px">
+        <div class="pill">🛠️ What We Do</div>
+        <div class="divider"></div>
+
+        <div class="service-grid" style="grid-template-columns:1fr 1fr">
+          <div class="service-card">
+            <h3>Web Development</h3>
+            <p>One-page to multi-page sites with WhatsApp CTAs, contact forms, and SEO foundations.</p>
+          </div>
+          <div class="service-card">
+            <h3>Software Development</h3>
+            <p>Android apps and custom tools — auth, data, notifications, launch support when you’re ready to scale.</p>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="cta">
+          <a href="#pricing" class="btn">See Pricing</a>
+          <a href="https://wa.me/27823695623?text=Hi%20Nkomazi%20Digital!%20I%20want%20to%20talk%20about%20a%20project." class="btn whatsapp" target="_blank" rel="noopener">💬 WhatsApp Us</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <article class="glass" style="padding:18px">
+      <div class="pill">👤 Our CEO</div>
+      <div class="divider"></div>
+      <div class="ceo">
+        <div class="avatar">SM</div>
+        <div>
+          <h3 style="margin:0 0 6px;">Sibusiso Matukane — Founder & CEO</h3>
+          <blockquote>
+            “We are committed to helping the people of Nkomazi grow their businesses and step confidently into technology.
+            Our purpose is to turn ideas into real tools that create jobs, expand opportunity, and inspire the next generation of entrepreneurs.
+            Start small, move fast, deliver value and always keep it human.”
+          </blockquote>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ========================= PRICING ========================= -->
+  <section id="pricing" class="wrap pricing">
+    <h2 class="section-title">Pricing</h2>
+    <p class="section-sub">Reasonable packages to get you online fast.</p>
+
+    <div class="price-grid">
+      <div class="glass plan">
+        <h4>One-Pager Website</h4>
+        <p class="desc">Clean single page — perfect for small businesses or promos.</p>
+        <div><span class="was">R 1,500</span><span class="off">-47%</span></div>
+        <div class="price">R 800</div>
+        <ul class="features">
+          <li>• 1 page (Home with sections)</li>
+          <li>• Mobile-friendly design</li>
+          <li>• WhatsApp button & contact details</li>
+          <li>• Basic SEO & speed setup</li>
+        </ul>
+        <div class="cta">
+          <a class="btn whatsapp" target="_blank" rel="noopener"
+             href="https://wa.me/27823695623?text=Hi%20Nkomazi%20Digital!%20I%20want%20the%20One-Pager%20Website.">💬 WhatsApp us</a>
+          <a class="btn" href="mailto:digitalnkomazi@gmail.com">Email Us</a>
+        </div>
+      </div>
+
+      <div class="glass plan highlight">
+        <h4>Business Website</h4>
+        <p class="desc">A bigger site to grow — more pages, more trust.</p>
+        <div><span class="was">R 3,000</span><span class="off">-50%</span></div>
+        <div class="price">R 1,500</div>
+        <ul class="features">
+          <li>• 4–8 pages (Home, Services, About, Contact, etc.)</li>
+          <li>• Custom layout + basic SEO</li>
+          <li>• Contact form + WhatsApp CTA</li>
+          <li>• Launch support (domain & hosting setup)</li>
+        </ul>
+        <div class="cta">
+          <a class="btn whatsapp" target="_blank" rel="noopener"
+             href="https://wa.me/27823695623?text=Hi%20Nkomazi%20Digital!%20I%20want%20the%20Business%20Website.">💬 WhatsApp us</a>
+          <a class="btn" href="mailto:digitalnkomazi@gmail.com">Email Us</a>
+        </div>
+      </div>
+
+      <div class="glass plan">
+        <h4>Small App</h4>
+        <p class="desc">Starter Android app for bookings, catalog, or simple community.</p>
+        <div><span class="was">R 6,000</span><span class="off">-33%</span></div>
+        <div class="price">From R 4,000</div>
+        <ul class="features">
+          <li>• Android (Flutter + Firebase)</li>
+          <li>• Auth, basic data, push notifications</li>
+          <li>• Play Store-ready guidance</li>
+          <li>• Timeline based on features</li>
+        </ul>
+        <div class="cta">
+          <a class="btn whatsapp" target="_blank" rel="noopener"
+             href="https://wa.me/27823695623?text=Hi%20Nkomazi%20Digital!%20I%20want%20a%20Small%20App.">💬 WhatsApp us</a>
+          <a class="btn" href="mailto:digitalnkomazi@gmail.com">Email Us</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="glass" style="padding:16px; text-align:center">
+      <b>Monthly Care — R199/mo</b> • Backups, updates, and small content edits. Cancel anytime.
+    </div>
+  </section>
+
+  <!-- ========================= CONTACT ========================= -->
+  <section id="contact" class="wrap contact">
+    <h2 class="section-title">Let’s build your project</h2>
+    <p class="section-sub">Tell us about your idea. We’ll respond quickly.</p>
+
+    <div class="contact-grid">
+      <aside class="glass" style="padding:18px">
+        <div class="row" style="display:grid; gap:12px">
+          <div style="display:flex; align-items:center; gap:12px">
+            <div class="ico">📧</div>
+            <div>
+              <b>Email</b><br>
+              <a href="mailto:digitalnkomazi@gmail.com">digitalnkomazi@gmail.com</a>
+              <div><small class="muted">Best for quotes & attachments</small></div>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:12px">
+            <div class="ico">💬</div>
+            <div>
+              <b>WhatsApp</b><br>
+              <a href="https://wa.me/27823695623" target="_blank" rel="noopener">+27 82 369 5623</a>
+              <div><small class="muted">Fastest response</small></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div style="display:flex; align-items:center; gap:12px">
+            <div class="ico">⏱️</div>
+            <div>
+              <b>Response time</b><br>
+              <small class="muted">Usually within a few minutes</small>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:12px">
+            <div class="ico">🛠️</div>
+            <div>
+              <b>What we build</b><br>
+              <small class="muted">One-page sites, business sites, Android apps</small>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="glass" style="padding:18px">
+        <form id="contactForm" onsubmit="return handleSubmit(event)">
+          <div>
+            <label for="name">Your name</label>
+            <input id="name" name="name" type="text" placeholder="e.g., Thando M." required />
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" required />
+          </div>
+          <div>
+            <label for="phone">Phone / WhatsApp</label>
+            <input id="phone" name="phone" type="tel" placeholder="+27 ..." />
+          </div>
+          <div>
+            <label for="project">Project type</label>
+            <select id="project" name="project" required>
+              <option value="">Select one</option>
+              <option>One-page website</option>
+              <option>Business website (multi-page)</option>
+              <option>Android app (small)</option>
+              <option>Not sure yet</option>
+            </select>
+          </div>
+          <div>
+            <label for="budget">Budget (optional)</label>
+            <select id="budget" name="budget">
+              <option value="">Select one</option>
+              <option>Under R1,000</option>
+              <option>R1,000 – R2,000</option>
+              <option>R2,000 – R5,000</option>
+              <option>R5,000+</option>
+            </select>
+          </div>
+          <div>
+            <label for="message">Tell us about your idea</label>
+            <textarea id="message" name="message" placeholder="What do you want to build? Any examples or timelines?"></textarea>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn whatsapp" onclick="sendWhatsApp()">💬 Send via WhatsApp</button>
+            <button type="button" class="btn primary" onclick="sendEmail()">✉️ Send via Email</button>
+          </div>
+
+          <p class="muted" style="margin:6px 0 0">
+            We’ll never share your details. By contacting us, you agree we can reply to you about your project.
+          </p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= FOOTER ========================= -->
+  <footer>
+    © <span id="year"></span> Nkomazi Digital. All rights reserved.
+  </footer>
+
+  <script>
+    // Dynamic year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Mobile Drawer Logic
+    const drawer = document.getElementById('drawer');
+    const overlay = document.getElementById('overlay');
+    const openBtn = document.getElementById('hamburger');
+    const closeBtn = document.getElementById('closeDrawer');
+    const mLinks = document.querySelectorAll('.mlink');
+
+    function openDrawer(){
+      drawer.classList.add('show');
+      overlay.classList.add('show');
+      openBtn.setAttribute('aria-expanded','true');
+    }
+    function closeDrawer(){
+      drawer.classList.remove('show');
+      overlay.classList.remove('show');
+      openBtn.setAttribute('aria-expanded','false');
+    }
+    openBtn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+    overlay.addEventListener('click', closeDrawer);
+    mLinks.forEach(a => a.addEventListener('click', closeDrawer));
+
+    // Scroll Spy (desktop links)
+    const sections = ['services','portfolio','about','pricing','contact'].map(id=>document.getElementById(id));
+    const desktopLinks = document.querySelectorAll('#menuDesktop a');
+    const linkMap = {};
+    desktopLinks.forEach(a => linkMap[a.getAttribute('href').slice(1)] = a);
+
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          const id = e.target.id;
+          desktopLinks.forEach(a=>a.classList.remove('active-link'));
+          if(linkMap[id]) linkMap[id].classList.add('active-link');
+        }
+      });
+    }, {root:null, rootMargin:'-40% 0px -50% 0px', threshold:0});
+
+    sections.forEach(s=>io.observe(s));
+
+    // Lightbox
+    function openLightbox(src){
+      const lb = document.getElementById('lightbox');
+      const img = document.getElementById('lightbox-img');
+      img.src = src;
+      lb.style.display = 'flex';
+    }
+    window.openLightbox = openLightbox;
+
+    // Contact helpers
+    function buildMessage(){
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const project = document.getElementById('project').value;
+      const budget = document.getElementById('budget').value;
+      const msg = document.getElementById('message').value.trim();
+      const lines = [
+        'Hi Nkomazi Digital!',
+        name   ? `Name: ${name}` : '',
+        email  ? `Email: ${email}` : '',
+        phone  ? `Phone: ${phone}` : '',
+        project? `Project: ${project}` : '',
+        budget ? `Budget: ${budget}` : '',
+        msg    ? `Details: ${msg}` : ''
+      ].filter(Boolean);
+      return lines.join('\n');
+    }
+    function sendWhatsApp(){
+      const text = encodeURIComponent(buildMessage());
+      window.open(`https://wa.me/27823695623?text=${text}`, '_blank');
+    }
+    function sendEmail(){
+      const subject = encodeURIComponent('New project enquiry — Nkomazi Digital');
+      const body = encodeURIComponent(buildMessage());
+      window.location.href = `mailto:digitalnkomazi@gmail.com?subject=${subject}&body=${body}`;
+    }
+    function handleSubmit(e){ e.preventDefault(); return false; }
+  </script>
+</body>
+</html>
+
